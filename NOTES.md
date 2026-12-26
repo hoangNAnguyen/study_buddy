@@ -52,3 +52,31 @@ then install the Supabase packages for Next.js.
 - ID style: subjects use bigint. Use bigint for every table (documents.subject_id etc.)
   to stay consistent.
 - Email confirmation: on or off? (decide in 2.1)
+
+Update 2: 12/25/26
+## Status
+- Stage 0: done
+- Stage 2: done (email/password sign-up, sign-in, sign-out, protected pages)
+- Stage 1: partly done
+  - Done: subjects table, grants and RLS, create, list, delete at /subjects
+  - Left: rename, error handling
+
+## Next step
+Stage 1: write updateSubject in app/subjects/actions.ts and add a rename form
+to each subject. Test that the new name stays after a refresh.
+
+## Decisions
+- Email confirmation: off for testing.
+- Subject changes go through Server Actions, then revalidatePath('/subjects').
+- The subject list loads inside <Suspense> and calls connection() first.
+
+## Things to remember
+- Cache Components is on: anything that depends on the current request or user
+  needs to be inside <Suspense>.
+- The URL is /subjects (with the s), matching the app/subjects folder.
+- Server Action order: get input, check it, connect, check user, change data,
+  check error, revalidate.
+
+## Open questions
+- Should email confirmation be turned back on before others use the app?
+- Do any rows with a null user_id still need deleting?
