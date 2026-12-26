@@ -32,6 +32,7 @@ export async function updateSession(request: NextRequest) {
     )
 
   // Checks the session and refreshes it if needed. Don't remove.
+  // Verifies the session, renewing it first if it has expired
   const { data } = await supabase.auth.getClaims()
 
   const isSignedIn = !!data?.claims
@@ -41,7 +42,11 @@ export async function updateSession(request: NextRequest) {
   if (!isSignedIn && !isLoginPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
-    return NextResponse.redirect(url)
+    const redirectResponse = NextResponse.redirect(url)
+    response.cookies.getAll().forEach((cookie) =>
+    redirectResponse.cookies.set(cookie)
+    )
+    return redirectResponse
   }
 
   return response
