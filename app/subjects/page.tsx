@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { createSubject, deleteSubject } from './actions'
+import { createSubject, deleteSubject, updateSubject } from './actions'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 
@@ -40,6 +40,11 @@ async function SubjectList() {
                     <form action={deleteSubject}>
                         <input type="hidden" name="id" value={s.id} />
                         <button type="submit">Delete</button>
+                    </form>
+                    <form action={updateSubject}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <input name="name" defaultValue={s.name} required />
+                        <button type="submit">Save</button>
                     </form>
                 </li>
             ))}
