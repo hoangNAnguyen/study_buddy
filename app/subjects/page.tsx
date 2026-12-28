@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createSubject, deleteSubject, updateSubject } from './actions'
+import { signOut } from '../login/actions'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
 
@@ -8,6 +9,9 @@ export default function SubjectsPage() {
     return (
         <main>
             <h1>Subjects</h1>
+            <form action = {signOut}>
+                <button type="submit">Sign Out</button>
+            </form>
             <form action={createSubject}>
                 <input name="name" placeholder="New subject" required />
                 <button type="submit">Add</button>

@@ -58,8 +58,8 @@ Update 2: 12/25/26
 - Stage 0: done
 - Stage 2: done (email/password sign-up, sign-in, sign-out, protected pages)
 - Stage 1: partly done
-  - Done: subjects table, grants and RLS, create, list, delete at /subjects
-  - Left: rename, error handling
+  - Done: subjects table, grants and RLS, create, list, delete at /subjects, rename
+  - Left: error handling
 
 ## Next step
 Stage 1: write updateSubject in app/subjects/actions.ts and add a rename form

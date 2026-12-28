@@ -2,7 +2,6 @@
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { encode } from 'punycode';
 
 // Get the email and password out of the submitted form
 function readForm(formData: FormData) {
@@ -19,7 +18,7 @@ export async function signIn(formData: FormData)
     const {error} = await supabase.auth.signInWithPassword(readForm(formData))
     if (error) 
         redirect ('/login?error=' + encodeURIComponent(error.message))
-    redirect('/')
+    redirect('/subjects')
 }
 
 // Sign Up
@@ -28,7 +27,7 @@ export async function signUp(formData: FormData) {
     const { error } = await supabase.auth.signUp(readForm(formData))
     if (error) 
         redirect('/login?error=' + encodeURIComponent(error.message))
-    redirect('/')
+    redirect('/subjects')
 }
 
 // Sign Out
