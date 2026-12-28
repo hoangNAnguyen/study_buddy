@@ -17,7 +17,7 @@ export async function signIn(formData: FormData)
     const supabase = await createClient();
     const {error} = await supabase.auth.signInWithPassword(readForm(formData))
     if (error) 
-        redirect ('/login?error=' + encodeURIComponent(error.message))
+        redirect ('/login?error=' + encodeURIComponent("Incorrect email or password. New here? Click Sign Up"))
     redirect('/subjects')
 }
 
