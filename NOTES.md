@@ -80,3 +80,40 @@ to each subject. Test that the new name stays after a refresh.
 ## Open questions
 - Should email confirmation be turned back on before others use the app?
 - Do any rows with a null user_id still need deleting?
+
+Update 3: 12/29/26
+## Status
+- Stage 0: done
+- Stage 1: done (subjects create, list, rename, delete, error handling)
+- Stage 2: done
+- Stage 3: partly done (documents)
+  - Done: documents table, grants and RLS, subject page at /subjects/[id] listing notes,
+    paste-a-note form
+  - Left: delete, edit
+
+## Next step
+Stage 3.5: write deleteDocument in app/subjects/[id]/actions.ts and add a delete
+button with a confirm step to each note. Test that the note stays gone after a refresh.
+
+## Decisions
+- documents table: bigint identity id, subject_id referencing subjects (on delete
+  cascade), user_id not null with default auth.uid(), title not null with a non-blank
+  check, content, drive_file_id, drive_modified_at, created_at.
+- unique (subject_id, drive_file_id) stops importing the same Drive file twice into
+  a subject.
+- documents policies: each limited to the owner. Insert and update also check that
+  the subject belongs to the user.
+- Grants: only `authenticated`, nothing for `anon`.
+- Each subject has its own page at /subjects/[id] for its notes.
+
+## Things to remember
+- Deleting a subject also deletes its documents.
+- With Cache Components, the subject page needed `await io()` (from next/cache)
+  before creating the Supabase client, to fix the "current time" prerender error.
+- After adding a new route, run `npx next typegen` (or `npm run dev`) so PageProps
+  knows about it.
+- A query error means the query failed; null data means nothing was found.
+
+## Open questions
+- Should email confirmation be turned back on before others use the app?
+- Do any rows with a null user_id still need deleting?
