@@ -13,7 +13,7 @@ export async function createSubject(formData: FormData) {
     if (!user) redirect('/login')
 
     const { error } = await supabase
-    .from('subjectsz')
+    .from('subjects')
     .insert({ name, user_id: user.id })
     if (error) throw new Error(error.message)
 

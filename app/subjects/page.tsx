@@ -4,6 +4,7 @@ import { createSubject, deleteSubject, updateSubject } from './actions'
 import { signOut } from '../login/actions'
 import { Suspense } from 'react'
 import { connection } from 'next/server'
+import Link from 'next/link'
 
 export default function SubjectsPage() {
     return (
@@ -40,7 +41,7 @@ async function SubjectList() {
         <ul>
             {subjects.map((s) => (
                 <li key={s.id}>
-                    {s.name}
+                    <Link href={`/subjects/${s.id}`}>{s.name}</Link>
                     <form action={deleteSubject}>
                         <input type="hidden" name="id" value={s.id} />
                         <button type="submit">Delete</button>

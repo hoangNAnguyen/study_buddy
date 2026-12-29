@@ -1,0 +1,72 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { createClient } from '@/lib/supabase/server'
+import { io } from 'next/cache'
+import { addDocument } from './action'
+
+// Page layout
+export default function SubjectPage(props: PageProps<'/subjects/[id]'>) {
+    return (
+        <main>
+            <Link href="/subjects">All Subjects</Link>
+            <Suspense fallback={<p>Loading...</p>}>
+                <Documents params={props.params} />
+            </Suspense>
+        </main>
+    )
+}
+
+// Load the data
+async function Documents({ params }: {params: Promise<{id: string}>}) {
+    const {id} = await params
+    if (!/^\d+$/.test(id)) notFound() // Checks for digit
+    
+    await io()
+    const supabase = await createClient()
+
+    // Retrieves data from database
+    const { data: subject, error: subjectError } = await supabase
+        .from('subjects')
+        .select('name')
+        .eq('id', Number(id))
+        .maybeSingle()
+
+    // Error handling
+    if (subjectError) throw new Error(subjectError.message)
+    if (!subject) notFound()
+    
+    const { data: documents, error } = await supabase
+        .from('documents')
+        .select('id, title, content')
+        .eq('subject_id', Number(id))
+        .order('created_at', {ascending: false})
+    
+    if (error) throw new Error(error.message)
+
+    // Showing the result
+    return(
+        <>
+            <h1>{subject.name}</h1>
+            <form action={ addDocument }>
+                <input type="hidden" name="subject_id" value={id} />
+                <input name="title" placeholder="Title" required/>
+                <textarea name="content" placeholder="Paste your notes here" rows={10} />
+                <button type="submit">Add note</button>
+            </form>
+            {documents.length === 0 ? (
+            <p>No documents yet.</p>
+            ) : (
+            <ul>
+                {documents.map((doc) => (
+                <li key={doc.id}>
+                <h2>{doc.title}</h2>
+                <p>{doc.content}</p>
+                </li>
+                ))}
+            </ul>
+            )}
+        </>
+    )
+
+}
