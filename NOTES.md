@@ -117,3 +117,45 @@ button with a confirm step to each note. Test that the note stays gone after a r
 ## Open questions
 - Should email confirmation be turned back on before others use the app?
 - Do any rows with a null user_id still need deleting?
+
+Update 4: 12/29/26
+## Status
+- Stage 0: done
+- Stage 1: done (subjects create, list, rename, delete, error handling)
+- Stage 2: done
+- Stage 3: done (documents create, list, edit, delete)
+  - Done: documents table, grants and RLS, subject page at /subjects/[id] listing notes,
+    paste-a-note form, delete button, edit form
+  - Left: nothing required (delete has no confirm step yet)
+
+## Next step
+Start quiz generation: choose an AI provider, put the API key in `.env.local` without
+the `NEXT_PUBLIC_` prefix, and write a server action that generates questions from one
+note.
+
+## Decisions
+- documents table: bigint identity id, subject_id referencing subjects (on delete
+  cascade), user_id not null with default auth.uid(), title not null with a non-blank
+  check, content, drive_file_id, drive_modified_at, created_at.
+- unique (subject_id, drive_file_id) stops importing the same Drive file twice into
+  a subject.
+- documents policies: each limited to the owner. Insert and update also check that
+  the subject belongs to the user.
+- Grants: only `authenticated`, nothing for `anon`.
+- Each subject has its own page at /subjects/[id] for its notes.
+- Edit is a `<details>` form under each note, not a separate page.
+
+## Things to remember
+- Deleting a subject also deletes its documents.
+- With Cache Components, the subject page needed `await io()` (from next/cache)
+  before creating the Supabase client, to fix the "current time" prerender error.
+- After adding a new route, run `npx next typegen` (or `npm run dev`) so PageProps
+  knows about it.
+- A query error means the query failed; null data means nothing was found.
+- Each form sends only the inputs inside its own `<form>` tags.
+- Input names must match `formData.get(...)` exactly (`id`, `subject_id`).
+
+## Open questions
+- Should email confirmation be turned back on before others use the app?
+- Do any rows with a null user_id still need deleting?
+- Add a confirm step before deleting a note?
