@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { io } from 'next/cache'
-import { addDocument } from './action'
+import { addDocument, deleteDocument } from './action'
 
 // Page layout
 export default function SubjectPage(props: PageProps<'/subjects/[id]'>) {
@@ -62,6 +62,11 @@ async function Documents({ params }: {params: Promise<{id: string}>}) {
                 <li key={doc.id}>
                 <h2>{doc.title}</h2>
                 <p>{doc.content}</p>
+                <form action={deleteDocument}>
+                    <input type="hidden" name="id" value={doc.id}></input>
+                    <input type="hidden" name="subjectId" value={id}></input>
+                    <button type="submit">Delete</button>
+                </form>
                 </li>
                 ))}
             </ul>
