@@ -27,12 +27,34 @@ export async function addDocument(formData: FormData) {
 
 export async function deleteDocument(formData: FormData) {
     const id = formData.get('id')
-    const subjectId = formData.get('subjectId')
+    const subjectId = formData.get('subject_id')
 
     const supabase = await createClient()
     const { error } = await supabase
     .from('documents')
     .delete().eq('id', id).eq('subject_id', subjectId)
+
+    if (error) throw new Error(error.message)
+
+    revalidatePath(`/subjects/${subjectId}`)
+}
+
+export async function updateDocument(formData: FormData) {
+    // Prepare form data
+    const id = formData.get('id')
+    const subjectId = Number(formData.get('subject_id'))
+    const title  = String(formData.get('title') ?? '').trim()
+    const content = String(formData.get('content') ?? '')
+
+    // Server side checks: stop invalid id and blank title
+    if (!Number.isInteger(subjectId) || !title) return
+
+    const supabase = await createClient()
+
+    const { error } = await supabase
+    .from('documents')
+    .update({title, content})
+    .eq('id', id).eq('subject_id', subjectId)
 
     if (error) throw new Error(error.message)
 
